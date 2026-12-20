@@ -1,0 +1,39 @@
+name: Test deployment image
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build production Docker image
+        run: docker build -t cartpool:check .
+      - name: Launch a private test database and verify production routes
+        run: |
+          set -euo pipefail
+          docker network create check
+          pw=$(openssl rand -hex 18)
+          docker run -d --network check --name db -e POSTGRES_PASSWORD="$pw" postgres:17
+          for n in {1..30}; do
+            if docker exec db pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 2
+          done
+          docker run -d --network check --name web --memory=512m -p 127.0.0.1:10000:10000 \
+            -e DATABASE_URL="postgresql://postgres:$pw@db:5432/postgres" \
+            -e SPRING_DATASOURCE_USERNAME=postgres -e SPRING_DATASOURCE_PASSWORD="$pw" \
+            -e RENDER_EXTERNAL_HOSTNAME=demo.example.test cartpool:check
+          trap 'docker logs web' EXIT
+          url=http://127.0.0.1:10000
+          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors "$url/api/health" | grep '"ok"'
+          curl -fsS "$url/" > homepage
+          grep 'id="root"' homepage
+          asset=$(grep -oE '/assets/[^"]+\.js' homepage | head -1)
+          curl -fsS "$url$asset" -o /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/api/communities")" = 401
