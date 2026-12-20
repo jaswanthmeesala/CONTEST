@@ -40,7 +40,7 @@ class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/quotes"))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/market.svg", "/api/auth/csrf", "/api/auth/google", "/api/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/market.svg", "/api/demo", "/api/auth/csrf", "/api/auth/google", "/api/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/register", "/api/auth/login", "/api/quotes").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint((req, res, e) -> res.setStatus(401)))

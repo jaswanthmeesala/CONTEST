@@ -78,7 +78,7 @@ test("coupon paste, private notification and exact pool after sign-in", async ({
   await click(member, "Close");
   await click(member, "My account");
   await click(member, "Log out");
-  await expect(member.getByText("Start ordering together")).toBeVisible();
+  await expect(member.getByRole("link", { name: "Try demo" })).toBeVisible();
   await member.goto(link!);
   const dialog = member.getByRole("dialog");
   await dialog.getByLabel("Email").fill(email);

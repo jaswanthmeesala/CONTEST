@@ -38,4 +38,8 @@ jobs:
           grep 'id="root"' homepage
           asset=$(grep -oE '/assets/[^"]+\.js' homepage | head -1)
           curl -fsS "$url$asset" -o /dev/null
+          curl -fsS "$url/api/demo" -o demo.json
+          grep -q 'Dosa Garden' demo.json
+          curl -fsS "$url/assets/walkthrough.mp4" -o /dev/null
+          curl -fsS "$url/assets/walkthrough.vtt" -o /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' "$url/api/communities")" = 401

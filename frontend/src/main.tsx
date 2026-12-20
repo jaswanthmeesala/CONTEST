@@ -33,6 +33,8 @@ import { PoolEditor, CreatePool, Offer } from "./pools";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/fraunces/600-italic.css";
 import "./style.css";
+import { Demo, Walkthrough } from "./Demo";
+import "./demo.css";
 
 function Brand() {
   return (
@@ -239,12 +241,18 @@ function Landing() {
               <em>Save together.</em>
             </h1>
             <p>
-              Order with your neighbours, unlock bigger discounts and split
-              delivery fees. Everyone pays their share.
+              Short of a coupon minimum? Combine dinner orders with neighbours,
+              share delivery fees and see exactly what you owe.
             </p>
-            <button className="primary herocta" onClick={start}>
-              Start ordering together <ArrowRight size={21} />
-            </button>
+            <div className="hero-actions">
+              <a className="primary herocta" href="#demo">
+                Try demo <ArrowRight size={21} />
+              </a>
+              <a className="secondary herocta" href="#watch">
+                Watch 1-min video
+              </a>
+            </div>
+            <small className="trial-note">No account needed for the demo</small>
             <button className="join" onClick={() => set("login")}>
               Have an invite? <b>Join an order</b>
             </button>
@@ -254,6 +262,7 @@ function Landing() {
             alt="A smiling shopping bag full of fresh groceries and a discount coupon"
           />
         </section>
+        <Walkthrough />
         <section id="how">
           <div className="wrap">
             <h2>How it works</h2>
@@ -856,7 +865,7 @@ function Dashboard({ user }: { user: User }) {
     </>
   );
 }
-function App() {
+function Account() {
   const me = useQuery({
     queryKey: ["me"],
     queryFn: () => api<User | null>("auth/me"),
@@ -873,6 +882,26 @@ function App() {
       </div>
     );
   return me.data ? <Dashboard user={me.data} /> : <Landing />;
+}
+function App() {
+  const [demo, showDemo] = useState(location.hash === "#demo");
+  useEffect(() => {
+    const change = () => showDemo(location.hash === "#demo");
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  if (!demo) return <Account />;
+  return (
+    <>
+      <header className="wrap">
+        <Brand />
+        <a href="/" className="secondary small">
+          Exit demo <X size={16} />
+        </a>
+      </header>
+      <Demo />
+    </>
+  );
 }
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={cache}>

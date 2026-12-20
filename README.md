@@ -4,7 +4,9 @@ Share an order with neighbours, compare restaurant offers and split the bill dow
 
 [Deploy CartPool on Render](https://render.com/deploy?repo=https://github.com/jaswanthmeesala/CONTEST) · [Deployment guide and Swiggy application](docs/deployment.md)
 
-**Try the contest demo**. Create an account and community. Choose **Start an order → Try a sample restaurant with two offers**. Add a masala dosa and a paneer dosa. Use **Invite → Generate code → Copy invite link** to invite a second account in a private browser. Add another masala dosa from the second account. Watch the best offer change from ₹100 to ₹145. These are sample prices and discounts. CartPool does not place or pay for orders.
+[Try the interactive demo](https://cartpool.onrender.com/#demo) without an account. Keep the two selected dishes and simulate Arjun joining. The winning coupon changes from ₹100 to ₹145. Confirm the simulated repayment or reset to explore a different menu. The demo uses sample prices and the Java pricing service. It creates no orders or payments.
+
+To try the full workflow with two accounts, create a community. Choose **Start an order → Try a sample restaurant with two offers**. Add a masala dosa and a paneer dosa. Use **Invite → Generate code → Copy invite link** to invite a second account in a private browser. Add another masala dosa from the second account.
 
 
 The public API estimates shared order costs. Signed-in members can create private communities, issue owner-only invitations, open pools and manage their own carts. At the deadline the backend freezes each quote and records each member's share. See the [session and pool API guide](docs/session-api.md) and [end-to-end HTTP tests](backend/src/test/java/com/cartpool/CommunityFlowTest.java).

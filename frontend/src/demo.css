@@ -1,0 +1,259 @@
+.hero-actions,
+.trial-foot,
+.trial-panel h3,
+.dish,
+.tour-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hero-actions {
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.hero-actions .herocta {
+  margin: 0;
+  padding: 0 24px;
+  font-size: 16px;
+  gap: 12px;
+}
+.trial-note {
+  margin-top: 10px;
+  color: #53675f;
+  font-weight: 500;
+}
+.tour,
+.trial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.tour {
+  border-top: 1px solid var(--line);
+  padding: 48px 0;
+  align-items: center;
+  gap: 6%;
+}
+.tour h2,
+.trial h2 {
+  margin: 12px 0;
+}
+.tour h3 {
+  font-size: 22px;
+  margin: 12px 0 4px;
+}
+.tour video {
+  width: 100%;
+  border-radius: 20px;
+  aspect-ratio: 16/9;
+  background: #0a352e;
+}
+.tour figcaption,
+.trial .hint,
+.trial-foot p {
+  font-size: 14px;
+  color: #546a61;
+  margin-top: 10px;
+}
+.tour-switch {
+  border-radius: 30px;
+  background: #e6f1df;
+  gap: 3px;
+  padding: 4px;
+  margin: 18px 0;
+  width: fit-content;
+}
+.tour-switch button {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 24px;
+}
+.tour-switch [aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.trial {
+  max-width: 1010px;
+  padding: 34px 0;
+}
+.trial h2:focus {
+  outline: none;
+}
+.trial-intro {
+  margin-bottom: 24px;
+}
+.trial-panel {
+  padding: clamp(18px, 2.5vw, 32px);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 24px;
+  min-width: 0;
+}
+.trial-panel h3 {
+  font-size: 21px;
+  margin: 0;
+  line-height: 1.25;
+}
+.trial-panel h3 svg,
+.trial-rule b {
+  color: var(--green);
+}
+.trial-panel .primary {
+  width: 100%;
+}
+.trial-panel .tour-switch {
+  width: 100%;
+}
+.trial-panel .tour-switch button {
+  flex: 1;
+  padding: 10px 4px;
+}
+.dish {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 14px;
+  width: 100%;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.dish b {
+  margin-left: auto;
+}
+.dish span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #94ae9e;
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+}
+.dish[aria-pressed="true"] {
+  background: #f1f9ec;
+  border-color: #529575;
+}
+.dish[aria-pressed="true"] span {
+  background: var(--green);
+  color: white;
+}
+.dish:disabled {
+  opacity: 1;
+}
+.trial-rule {
+  margin: 16px 0;
+}
+.trial-rule p,
+.trial-total p,
+.trial-person p {
+  font-size: 14px;
+  margin: 3px 0;
+}
+.trial-rule progress {
+  margin: 6px 0;
+}
+.trial-total {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: #e8f4df;
+}
+.trial-panel strong {
+  font-size: 22px;
+}
+.trial-person {
+  margin: 18px 0;
+  padding-bottom: 15px;
+  border-bottom: 1px dashed #bbd2be;
+}
+.trial-person .line + .line {
+  margin-top: 12px;
+}
+.trial-saved {
+  margin-top: 16px;
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 750;
+}
+.trial-foot {
+  justify-content: space-between;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.trial-foot p {
+  margin: 0;
+}
+@media (max-width: 950px) {
+  .hero-actions .herocta {
+    padding: 0 15px;
+    font-size: 15px;
+    gap: 7px;
+    height: 48px;
+  }
+  .trial-grid {
+    gap: 14px;
+  }
+  .trial-panel .tour-switch button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .trial-grid,
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .tour,
+  .trial {
+    padding: 24px 0;
+  }
+  .trial h2 {
+    font-size: 29px;
+  }
+  .trial-intro {
+    margin-bottom: 18px;
+  }
+  .trial-panel {
+    padding: 17px;
+  }
+  .trial-panel h3 {
+    font-size: 19px;
+  }
+  .trial-panel .primary {
+    font-size: 15px;
+    padding: 0 9px;
+  }
+  .trial-panel .line {
+    font-size: 14px;
+  }
+  .trial-foot {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 720px) {
+  .hero-actions,
+  .trial-note {
+    justify-content: center;
+  }
+  .hero-actions {
+    gap: 8px;
+  }
+  .hero-actions .herocta {
+    font-size: 14px;
+    padding: 0 13px;
+  }
+  .hero-actions .herocta svg {
+    width: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .hero-actions .herocta {
+    padding: 0 10px;
+  }
+  .trial-panel .tour-switch button {
+    font-size: 13px;
+  }
+  .dish {
+    padding: 12px 9px;
+    font-size: 14px;
+  }
+}

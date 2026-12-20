@@ -95,6 +95,6 @@ test("private shared order on desktop and mobile", async ({
   await click(phone, "Close");
   await click(phone, "My account");
   await click(phone, "Log out");
-  await expect(phone.getByText("Start ordering together")).toBeVisible();
+  await expect(phone.getByRole("link", { name: "Try demo" })).toBeVisible();
   await phone.close();
 });
