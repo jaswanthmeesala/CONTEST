@@ -20,6 +20,10 @@ Common coupon phrases work on both builds. Try “Shop for 500 and get 100 off�
 
 [Apply through Builders Club](https://mcp.swiggy.com/builders/access/) after the public hostname is known. Follow the [production checklist](https://mcp.swiggy.com/builders/docs/build/ship-to-production/). Use the exact callback `https://YOUR-HOST/api/swiggy/callback` with the actual Render hostname. Include the deployed URL, repository, real contact details, expected usage and a short recording of the local OAuth flow, restaurant search, menu, coupons and checkout review. Hide addresses, phone numbers, tokens and any personal data.
 
+Select **Apply as Developer**. Provide your security contact, architecture and hosting details. In Render, open **Connect → Outbound** and copy the [regional outbound IP ranges](https://render.com/docs/outbound-ip-addresses). Disclose that these are shared and ask whether Swiggy accepts them. If dedicated addresses are required, keep the integration disabled on the free deployment. Review the terms personally before accepting.
+
+For the data-handling declaration, explain that saved addresses are used to search within a session, the Swiggy token stays in server memory, and the group database stores selected restaurant identifiers, menu items, prices and selected offer rules. Other members can see the restaurant, shared offer rules and totals. Describe actual retention, deletion and access controls. Confirm the permitted retention period with Swiggy and implement any required changes before enabling this integration.
+
 Suggested use-case description
 
 > CartPool helps residents of private communities coordinate a single food order. Each person signs in independently. We request read-only food tools to select a saved address, search restaurants, browse a menu, check coupons and review an existing cart. CartPool compares offers and estimates individual shares. The organizer completes checkout outside CartPool. We do not submit orders, collect funds or modify Swiggy carts.
