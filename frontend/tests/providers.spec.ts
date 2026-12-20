@@ -44,10 +44,12 @@ test("email opt-in and hosted extraction require deliberate choices", async ({
   await click("My account");
   const alerts = page.getByLabel(/Email me when/);
   await expect(alerts).not.toBeChecked();
-  await alerts.check();
+  await alerts.click();
+  await expect(alerts).toBeChecked();
   await expect(page.getByText("Email alerts enabled.")).toBeVisible();
   expect(subscribed).toBe(true);
-  await alerts.uncheck();
+  await alerts.click();
+  await expect(alerts).not.toBeChecked();
   await expect(page.getByText(/Email alerts off/)).toBeVisible();
   await click("Close");
   await click("Create community");
