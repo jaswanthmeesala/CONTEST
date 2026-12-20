@@ -27,6 +27,10 @@ A new Google sign-in creates a profile. Existing password users sign in first, t
 
 Members shows names, owner status and a flag for your own row. The database query checks membership in the same statement and returns no contact details. A skipped solo comparison is stored as null, so a missing price never appears as zero savings. Extra charges are optional and shared equally. The estimate starts with food only when charges are unknown.
 
+### Optional hosted services
+
+The [Render configuration guide](docs/deployment.md#activate-optional-hosted-services) covers HTTPS email via Brevo and opt-in offer extraction via Groq using GPT-OSS 20B. Each can be enabled independently. Local development retains Gmail SMTP and Ollama.
+
 ### Community alerts
 
 The bell shows the last 40 notifications across your communities. The demo runs in preview mode. See [email setup and delivery guarantees](docs/email.md) to configure an SMTP sender and public link origin.
@@ -35,7 +39,7 @@ The bell shows the last 40 notifications across your communities. The demo runs 
 
 Pool creation accepts up to 20 offers. Each has a label, minimum item subtotal in paise, and either a percentage and cap or a flat amount in capPaise with percent null. A minimum is inclusive. Ties go to the first offer. No stacking. Eligible items are assumed to include every item. The estimate excludes any restrictions the group has not checked, such as payment method or first-order eligibility. The server calculates the selection from the current basket and again under the closing lock.
 
-Paste one offer per line. Common spend-first, flat and percentage offers are parsed locally without AI. Only unresolved lines are sent to Ollama qwen3:1.7b, up to eight per request. Review its suggestions before saving. Only checkout participants can request /api/pools/{id}/split. It contains anonymous amounts and a flag for the caller. Item names and solo checkout values remain private.
+Paste one offer per line. Common spend-first, flat and percentage offers are parsed locally without AI. On local development only unresolved lines are sent to Ollama qwen3:1.7b, up to eight per request. Review its suggestions before saving. Only checkout participants can request /api/pools/{id}/split. It contains anonymous amounts and a flag for the caller. Item names and solo checkout values remain private.
 
 Connect Swiggy in Start an order before entering the form. After OAuth, reopen the form and choose a saved address to search restaurants. Selecting a restaurant calls [fetch_food_coupons](https://mcp.swiggy.com/builders/docs/reference/food/fetch_food_coupons/) with the selected address and restaurant. A recognized rule contributes to the estimate unless unchecked. Ambiguous or restricted cards can be reviewed separately. Thresholds describe the shared basket, which may differ from the current Swiggy cart. Only checkout can confirm the discount. Each user connects their own account to browse menu items for a linked pool. Check prices and customizations in Swiggy. After closing, the organizer can review their existing Swiggy cart and offers via get_food_cart and fetch_food_coupons. This requires the same restaurant and address. Compare line items in Swiggy. CartPool never changes that cart, applies coupons or places an order. Configure CARTPOOL_SWIGGY_CALLBACK and obtain Swiggy approval before production use. See the [developer quickstart](https://mcp.swiggy.com/builders/docs/start/developer/).
 

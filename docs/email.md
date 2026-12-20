@@ -6,7 +6,11 @@ A new group order generates one notification for every account in the community 
 
 Open [the app](http://localhost:5176/), join the same community from a second profile, and then start an order. Open the bell from either account and click **Join now**. To test the login path, copy the link, sign out and open it again. The URL contains community and pool UUIDs, never a login token or arbitrary redirect. Sign-in returns to the pool only if the account belongs to that group. A closed pool opens in History. Opening a link never places an order or joins a cart.
 
-## Enable external email
+## Hosted delivery
+
+Follow [the Render setup](deployment.md#activate-optional-hosted-services) for Brevo over HTTPS. Only Google-linked members who opt in before the order is created enter the hosted email queue. The worker rechecks that preference before sending. Each message has one recipient. A provider acceptance records SENT and does not prove inbox delivery. Permanent HTTP rejections fail immediately. Transient failures retry within the daily limit. The production API key lives only on Render.
+
+## Enable external email locally
 
 For Gmail on this Windows machine, select **CartPool backend (live Gmail)** in VS Code and press F5. It uses the same port as the regular preview. Both launches reuse the same local data. Stop the current backend before switching modes. The default **CartPool backend** launch keeps delivery off.
 

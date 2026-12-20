@@ -25,6 +25,7 @@ class PoolMailTest {
     @Autowired JdbcTemplate db;
     @Autowired PoolService pools;
     @Autowired PoolNotifications inbox;
+    @Autowired com.cartpool.ProviderLimits limits;
 
     private UUID person(String email,UUID group) {
         var id=db.queryForObject("INSERT INTO app_user(display_name) VALUES ('Test') RETURNING id",UUID.class);
@@ -52,7 +53,7 @@ class PoolMailTest {
             sender.setHost("127.0.0.1");
             sender.setPort(smtp.getLocalPort());
             sender.getJavaMailProperties().setProperty("mail.smtp.timeout","5000");
-            var mailer=new PoolMailer(db,inbox,sender,"cartpool@example.test");
+            var mailer=new PoolMailer(db,inbox,new MailConfig().smtp(sender,"cartpool@example.test"),limits);
             mailer.drain();
             mailer.drain();
             Set<String> recipients=new HashSet<>();
@@ -69,6 +70,50 @@ class PoolMailTest {
             assertEquals(Set.of("a@example.test","b@example.test"),recipients);
             assertEquals(2,db.queryForObject("SELECT count(*) FROM pool_notification WHERE pool_id=? AND state='SENT' AND attempts=1",Integer.class,pool));
         }
+    }
+
+    @Test void hostedDeliveryRequiresVerifiedOptInAndHonorsOptOut() throws Exception {
+        var group=db.queryForObject("INSERT INTO community(name) VALUES ('Test') RETURNING id",UUID.class);
+        var a=person("one@example.test",group);
+        var b=person("two@example.test",group);
+        var hosted=new PoolNotifications(db,"https://demo.example.test",true,"brevo");
+        var optIn=new PoolNotifications.Preference(true);
+        assertThrows(IllegalStateException.class,()->hosted.change(a::toString,optIn));
+        db.update("UPDATE account SET google_subject=user_id::text WHERE user_id=?",a);
+        hosted.change(a::toString,optIn);
+        var pool=pools.create(group,a,"Cafe",Instant.now().plusSeconds(900),0L,null);
+        db.update("DELETE FROM pool_notification WHERE pool_id=?",pool);
+        hosted.enqueue(pool,group);
+        assertEquals("PREVIEW",hosted.inbox(b::toString).getFirst().state());
+        assertEquals("QUEUED",hosted.inbox(a::toString).getFirst().state());
+        var server=com.sun.net.httpserver.HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var sent=new CopyOnWriteArrayList<String>();
+        server.createContext("/",exchange->{
+            sent.add(new String(exchange.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
+            exchange.sendResponseHeaders("fake".equals(exchange.getRequestHeaders().getFirst("api-key"))?201:401,-1);
+            exchange.close();
+        });
+        server.start();
+        try {
+            var delivery=new BrevoDelivery(new tools.jackson.databind.ObjectMapper(),"demo@example.test","fake",
+                    URI.create("http://127.0.0.1:"+server.getAddress().getPort()));
+            var worker=new PoolMailer(db,hosted,delivery,limits);
+            worker.drain();
+            worker.drain();
+            assertEquals(1,sent.size());
+            assertTrue(sent.getFirst().contains("one@example.test"));
+            assertFalse(sent.getFirst().contains("two@example.test"));
+            assertTrue(sent.getFirst().contains("https://demo.example.test/?community="));
+            assertEquals("SENT",hosted.inbox(a::toString).getFirst().state());
+            db.update("UPDATE pool_notification SET state='QUEUED',retry_at=now() WHERE pool_id=? AND user_id=?",pool,a);
+            hosted.change(a::toString,new PoolNotifications.Preference(false));
+            worker.drain();
+            assertEquals(1,sent.size());
+            assertTrue(limits.reserve("test",a,1,2));
+            assertFalse(limits.reserve("test",a,1,2));
+            assertTrue(limits.reserve("test",b,1,2));
+            assertFalse(limits.reserve("test",UUID.randomUUID(),1,2));
+        } finally {server.stop(0);}
     }
 
     private String content(Part part) throws Exception {

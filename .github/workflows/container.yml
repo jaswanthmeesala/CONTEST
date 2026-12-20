@@ -28,6 +28,8 @@ jobs:
           docker run -d --network check --name web --memory=512m -p 127.0.0.1:10000:10000 \
             -e DATABASE_URL="postgresql://postgres:$pw@db:5432/postgres" \
             -e SPRING_DATASOURCE_USERNAME=postgres -e SPRING_DATASOURCE_PASSWORD="$pw" \
+            -e CARTPOOL_MAIL_ENABLED=true -e CARTPOOL_MAIL_FROM=demo@example.test \
+            -e BREVO_API_KEY=smoke-test -e GROQ_API_KEY=smoke-test \
             -e RENDER_EXTERNAL_HOSTNAME=demo.example.test cartpool:check
           trap 'docker logs web' EXIT
           url=http://127.0.0.1:10000

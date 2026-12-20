@@ -33,7 +33,7 @@ public record PoolNotice(UUID communityId, UUID poolId, String community, String
                 <p>Add your items before<br><strong>%s</strong></p>
                 <p>%s</p>
                 <a style="display:inline-block;background:#087752;color:white;padding:12px 24px;border-radius:25px;text-decoration:none" href="%s">Join now</a>
-                <p style="color:#53675f;font-size:14px">Use your community account. Opening the link does not add items or place an order.</p>
+                <p style="color:#53675f;font-size:14px">Use your community account. Opening the link does not add items or place an order. Manage email alerts in My account.</p>
               </div>
             </div>
             """.formatted(HtmlUtils.htmlEscape(community),HtmlUtils.htmlEscape(restaurant),

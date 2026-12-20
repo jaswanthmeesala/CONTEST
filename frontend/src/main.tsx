@@ -98,6 +98,69 @@ type Notice = {
   feePaise: number;
   offers: number;
 };
+type EmailSettings = {
+  available: boolean;
+  linked: boolean;
+  subscribed: boolean;
+};
+function EmailAlerts() {
+  const [busy, wait] = useState(false);
+  const [message, show] = useState("");
+  const settings = useQuery({
+    queryKey: ["email-settings"],
+    queryFn: () => api<EmailSettings>("notifications/email"),
+  });
+  if (!settings.data?.available) return null;
+  const { linked, subscribed } = settings.data;
+  return (
+    <section className="ledger">
+      <h3>New order alerts</h3>
+      {linked ? (
+        <>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={subscribed}
+              disabled={busy}
+              onChange={async (e) => {
+                wait(true);
+                show("");
+                try {
+                  const updated = await api<EmailSettings>(
+                    "notifications/email",
+                    "PUT",
+                    { subscribed: e.target.checked },
+                  );
+                  cache.setQueryData(["email-settings"], updated);
+                  show(
+                    updated.subscribed
+                      ? "Email alerts enabled."
+                      : "Email alerts off. You’ll still see orders in your inbox.",
+                  );
+                } catch {
+                  show("Couldn’t save your preference. Try again.");
+                } finally {
+                  wait(false);
+                }
+              }}
+            />
+            Email me when my communities start an order
+          </label>
+          <p>
+            Brevo sends the restaurant, community, closing time and a private
+            order link to your account email. Turn this off anytime.
+          </p>
+          <small role="status">{message}</small>
+        </>
+      ) : (
+        <p>
+          Link your Google account to verify your email before turning on
+          alerts.
+        </p>
+      )}
+    </section>
+  );
+}
 function Inbox() {
   const notices = useQuery({
     queryKey: ["notifications"],
@@ -134,9 +197,10 @@ function Inbox() {
               <a href={n.url} className="primary">
                 {closed ? "View order" : "Join now"} <ArrowRight size={17} />
               </a>
-              {n.state === "PREVIEW" && (
-                <small>Local preview · Email delivery off</small>
+              {n.state === "FAILED" && (
+                <small>Email unavailable · You can still join here</small>
               )}
+              {n.state === "PREVIEW" && <small>In-app notification only</small>}
             </section>
           );
         })
@@ -631,6 +695,7 @@ function Dashboard({ user }: { user: User }) {
               <h2>{user.displayName}</h2>
               <p>{user.email}</p>
               <Google link />
+              <EmailAlerts />
               <button
                 className="secondary mt-6"
                 onClick={async () => {

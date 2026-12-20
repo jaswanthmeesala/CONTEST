@@ -21,6 +21,11 @@ type Split = {
   duePaise: number;
 };
 export function OfferFields() {
+  const [useHostedAi, consent] = useState(false);
+  const options = useQuery({
+    queryKey: ["offer-options"],
+    queryFn: () => api<{ hosted: boolean }>("offers/options"),
+  });
   const [offers, set] = useState<(Partial<Rule> & { key: string })[]>([]);
   const [text, paste] = useState(""),
     [busy, wait] = useState(false),
@@ -35,8 +40,26 @@ export function OfferFields() {
         </summary>
         <p>
           One offer per line. Try “Shop for ₹500 and get ₹100 off”. Common
-          formats work offline.
+          formats work without AI.
         </p>
+        {options.data?.hosted && (
+          <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={useHostedAi}
+                disabled={busy}
+                onChange={(e) => consent(e.target.checked)}
+              />
+              Use AI for unfamiliar offers
+            </label>
+            <p>
+              Only unrecognized lines go to Groq for GPT-OSS suggestions. Use
+              public coupon text only. Leave out personal details and private
+              codes.
+            </p>
+          </>
+        )}
         <textarea
           disabled={busy}
           placeholder="60% off above ₹179, max ₹110&#10;Flat ₹100 off above ₹349"
@@ -64,11 +87,16 @@ export function OfferFields() {
                 offers: result,
                 unresolved,
                 modelUnavailable,
+                aiSuggestions,
               } = await api<{
                 offers: Rule[];
                 unresolved: number[];
                 modelUnavailable: boolean;
-              }>("offers/extract", "POST", { text });
+                aiSuggestions: number;
+              }>("offers/extract", "POST", {
+                text,
+                useHostedAi: useHostedAi && !!options.data?.hosted,
+              });
               set((old) => [
                 ...old,
                 ...result.map((o, i) => ({
@@ -82,8 +110,14 @@ export function OfferFields() {
                 (result.length
                   ? "Added " + result.length + ". Check the fields below. "
                   : "") +
+                  (aiSuggestions
+                    ? aiSuggestions +
+                      " suggested by AI. Verify amounts and eligibility. "
+                    : "") +
                   (unresolved.length
-                    ? (modelUnavailable ? "Automatic extraction unavailable. " : "") +
+                    ? (modelUnavailable
+                        ? "Automatic extraction unavailable. "
+                        : "") +
                       "Check original lines " +
                       unresolved.join(", ") +
                       ". Rephrase the remaining offers or enter them manually."

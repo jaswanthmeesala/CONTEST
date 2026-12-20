@@ -1,11 +1,9 @@
 package com.cartpool.notification;
 
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
+import com.cartpool.ProviderLimits;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.slf4j.LoggerFactory;
@@ -15,20 +13,19 @@ import org.slf4j.LoggerFactory;
 class PoolMailer {
     private final JdbcTemplate db;
     private final PoolNotifications notices;
-    private final JavaMailSender mail;
-    private final String from;
+    private final MailDelivery mail;
+    private final ProviderLimits limits;
 
-    PoolMailer(JdbcTemplate db,PoolNotifications notices,JavaMailSender mail,
-               @Value("${cartpool.mail.from}") String from) {
+    PoolMailer(JdbcTemplate db,PoolNotifications notices,MailDelivery mail,ProviderLimits limits) {
         this.db=db;
         this.notices=notices;
         this.mail=mail;
-        this.from=from;
+        this.limits=limits;
     }
 
     private record Job(UUID pool,UUID user,int attempt) {}
 
-    // Commit the lease before talking to SMTP, so no database lock waits on the network.
+    // Commit the lease before contacting the provider, so no database lock waits on the network.
     @Scheduled(fixedDelay=2000)
     void drain() {
         for (int i=0;i<20;i++) {
@@ -56,17 +53,18 @@ class PoolMailer {
             else {
                 var n=notice.get();
                 String to=db.queryForObject("SELECT email FROM account WHERE user_id=?",String.class,job.user);
-                var message=mail.createMimeMessage();
-                var helper=new MimeMessageHelper(message,true,"UTF-8");
-                helper.setValidateAddresses(true);
-                helper.setFrom(from);
-                helper.setTo(to);
-                helper.setSubject(n.subject());
-                helper.setText(n.text(),n.html());
-                mail.send(message);
-                state="SENT";
+                if (notices.hosted() && !limits.reserve("brevo",job.user,10,250)) {
+                    state="FAILED";
+                } else {
+                    mail.send(to,n);
+                    state="SENT";
+                }
             }
+        } catch (MailDelivery.Rejected failure) {
+            LoggerFactory.getLogger(PoolMailer.class).warn("{}",failure.getMessage());
+            state="FAILED";
         } catch (Exception failure) {
+            if(failure instanceof InterruptedException) Thread.currentThread().interrupt();
             LoggerFactory.getLogger(PoolMailer.class).warn("Pool email attempt {} failed ({})",
                     job.attempt,failure.getClass().getSimpleName());
             state=job.attempt>=5?"FAILED":"QUEUED";

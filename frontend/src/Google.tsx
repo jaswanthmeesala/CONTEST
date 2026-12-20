@@ -54,8 +54,10 @@ export function Google({ link = false }: { link?: boolean }) {
             await api(link ? "auth/google/link" : "auth/google", "POST", {
               credential,
             });
-            if (link) show("Google is linked. You can use it next time.");
-            else cache.setQueryData(["me"], await api<User>("auth/me"));
+            if (link) {
+              show("Google is linked. You can use it next time.");
+              await cache.invalidateQueries({ queryKey: ["email-settings"] });
+            } else cache.setQueryData(["me"], await api<User>("auth/me"));
           } catch (err) {
             show((err as Error).message);
           }
