@@ -1,0 +1,36 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "CartPool backend",
+            "request": "launch",
+            "mainClass": "com.cartpool.LocalApplication",
+            "args": "--server.address=127.0.0.1 --server.port=8083 --server.servlet.session.cookie.name=CARTPOOL_INBOX --cartpool.swiggy.callback=http://localhost:5176/api/swiggy/callback",
+            "classPaths": ["$Test"],
+            "cwd": "${workspaceFolder}/backend"
+        },
+        {
+            "type": "java",
+            "name": "CartPool backend (live Gmail)",
+            "request": "launch",
+            "mainClass": "com.cartpool.LocalApplication",
+            "args": "--server.address=127.0.0.1 --server.port=8083 --server.servlet.session.cookie.name=CARTPOOL_INBOX --cartpool.swiggy.callback=http://localhost:5176/api/swiggy/callback",
+            "classPaths": ["$Test"],
+            "cwd": "${workspaceFolder}/backend",
+            "env": {
+                "SPRING_CONFIG_IMPORT": "file:./.cartpool/gmail.properties",
+                "SPRING_MAIL_PASSWORD": "${input:gmailAppPassword}",
+                "CARTPOOL_MAIL_ENABLED": "true"
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "gmailAppPassword",
+            "type": "promptString",
+            "description": "App password for the sender in gmail.properties (without spaces)",
+            "password": true
+        }
+    ]
+}

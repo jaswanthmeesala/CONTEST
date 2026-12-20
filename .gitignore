@@ -1,0 +1,14 @@
+**/target/
+**/node_modules/
+**/dist/
+**/test-results/
+**/playwright-report/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+application-local.*
+!backend/src/test/resources/application-local.properties
+.cartpool/
